@@ -1,441 +1,322 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Speed Drive — Dexi Games</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<style>
-  html, body, div, canvas, button, input, label, h2, h3, h4, p, span {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #07070c;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #fff;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  #rot {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: radial-gradient(circle, #1c102e, #06060a);
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-  }
-  @media screen and (orientation: portrait) {
-    #rot { display: flex; }
-  }
-  .ph {
-    width: 54px;
-    height: 94px;
-    border: 4px solid #ff2a6d;
-    border-radius: 14px;
-    margin-bottom: 16px;
-    animation: rt 1.8s infinite;
-  }
-  @keyframes rt {
-    0%, 20% { transform: rotate(0deg); }
-    50%, 80% { transform: rotate(-90deg); }
-    100% { transform: rotate(0deg); }
-  }
-  #spl {
-    position: fixed;
-    inset: 0;
-    z-index: 500;
-    background: radial-gradient(circle at center, #160924, #040407);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.6s;
-    cursor: pointer;
-  }
-  #dbox {
-    width: 210px;
-    height: 210px;
-    border-radius: 44px;
-    background: linear-gradient(135deg, #ff1744, #8e24aa, #d500f9, #ff1744);
-    background-size: 300% 300%;
-    animation: gs 3.2s ease infinite, pp 0.7s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    box-shadow: 0 0 60px rgba(213, 0, 249, 0.65), inset 0 0 24px rgba(255, 255, 255, 0.25);
-  }
-  #dbox .t1 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 46px;
-    font-weight: 900;
-    letter-spacing: 4px;
-    line-height: 1;
-    background: linear-gradient(180deg, #ffffff 20%, #ffd1dc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
-  }
-  #dbox .line {
-    width: 115px;
-    height: 3px;
-    border-radius: 3px;
-    margin: 9px 0;
-    background: linear-gradient(90deg, transparent, #ffffff, transparent);
-    opacity: 0.9;
-  }
-  #dbox .t2 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 21px;
-    font-weight: 700;
-    letter-spacing: 7px;
-    line-height: 1;
-    color: #fff;
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.85), 0 3px 8px rgba(0, 0, 0, 0.6);
-  }
-  #shnt {
-    margin-top: 22px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #ff80ab;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 7px 16px;
-    border-radius: 99px;
-    border: 1px solid rgba(255, 128, 171, 0.35);
-  }
-  @keyframes gs {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  @keyframes pp {
-    0% { transform: scale(0.3); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  #swrap {
-    display: none;
-    align-items: center;
-    gap: 14px;
-    animation: pp 0.6s forwards;
-  }
-  #stitle {
-    font-family: 'Orbitron', sans-serif;
-    font-size: clamp(30px, 5.5vw, 56px);
-    font-weight: 900;
-    font-style: italic;
-    background: linear-gradient(90deg, #fff, #ffb74d, #ff4081);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .whl {
-    width: 54px;
-    height: 54px;
-    animation: sp 1.4s linear infinite;
-  }
-  @keyframes sp {
-    100% { transform: rotate(360deg); }
-  }
-  #menu {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 400;
-    background: linear-gradient(90deg, rgba(8, 10, 16, 0.95), rgba(12, 14, 22, 0.78) 65%, rgba(12, 14, 22, 0.45));
-    padding: 20px 5%;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .gtop {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .glogo {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 28px;
-    font-weight: 900;
-    font-style: italic;
-  }
-  .glogo span { color: #ff9800; }
-  .mcols {
-    display: flex;
-    gap: 18px;
-    flex: 1;
-    margin-top: 12px;
-    overflow-y: auto;
-  }
-  .mnav {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 190px;
-  }
-  .mbtn {
-    background: rgba(255, 255, 255, 0.07);
-    border: none;
-    border-left: 4px solid transparent;
-    color: #ddd;
-    font-size: 15px;
-    font-weight: 700;
-    text-align: left;
-    padding: 10px 14px;
-    cursor: pointer;
-  }
-  .mbtn.act {
-    background: rgba(255, 152, 0, 0.24);
-    border-left-color: #ff9800;
-    color: #fff;
-  }
-  .mpan {
-    flex: 1;
-    background: rgba(15, 18, 28, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    padding: 14px;
-    display: none;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .mpan.vis { display: flex; }
-  .chips {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-  }
-  .chip {
-    padding: 6px 11px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 12px;
-  }
-  .chip.act {
-    background: #ff9800;
-    color: #111;
-    border-color: #ff9800;
-  }
-  #hud {
-    display: none;
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 100;
-  }
-  .htr {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 5px;
-    pointer-events: auto;
-  }
-  .mon {
-    background: rgba(8, 12, 18, 0.86);
-    border: 1px solid rgba(105, 240, 174, 0.6);
-    padding: 4px 12px;
-    border-radius: 9px;
-    font-size: 19px;
-    font-weight: 900;
-    color: #69f0ae;
-  }
-  .acts {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  .hbtn {
-    background: rgba(15, 18, 26, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .hbtn.on {
-    border-color: #ff4081;
-    color: #ff80ab;
-  }
-  #rbox {
-    position: absolute;
-    bottom: 12px;
-    left: 12px;
-    width: 190px;
-    pointer-events: auto;
-    background: rgba(10, 14, 20, 0.88);
-    padding: 4px;
-    border-radius: 11px;
-    border: 2px solid rgba(255, 255, 255, 0.82);
-  }
-  #mwrap {
-    width: 100%;
-    height: 104px;
-    border-radius: 7px;
-    overflow: hidden;
-    cursor: pointer;
-  }
-  #minic {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .bars {
-    display: flex;
-    gap: 4px;
-    margin-top: 4px;
-    height: 7px;
-  }
-  .bb {
-    flex: 1;
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .bhp { width: 100%; height: 100%; background: #4caf50; }
-  .barm { width: 100%; height: 100%; background: #29b6f6; }
-  .bnit { width: 100%; height: 100%; background: #ffb300; }
-  .cbtn {
-    position: absolute;
-    pointer-events: auto;
-    background: rgba(20, 24, 34, 0.78);
-    border: 2px solid rgba(255, 255, 255, 0.4);
-    color: #fff;
-    font-weight: 900;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: none;
-  }
-  .cbtn:active, .cbtn.pr {
-    background: rgba(255, 152, 0, 0.85);
-    transform: scale(0.95);
-  }
-  .cbtn.ed {
-    border: 2px dashed #00e5ff;
-    background: rgba(0, 229, 255, 0.25);
-  }
-  #bl { left: 216px; bottom: 14px; width: 58px; height: 58px; border-radius: 14px; }
-  #br { left: 284px; bottom: 14px; width: 58px; height: 58px; border-radius: 14px; }
-  #bg { right: 14px; bottom: 14px; width: 66px; height: 82px; border-radius: 15px; }
-  #bb { right: 90px; bottom: 14px; width: 62px; height: 62px; border-radius: 15px; }
-  #bn { right: 14px; bottom: 106px; width: 66px; height: 44px; border-radius: 12px; color: #00e5ff; }
-  #be { right: 90px; bottom: 86px; width: 62px; height: 44px; border-radius: 12px; font-size: 10px; }
-  #edbar {
-    display: none;
-    position: fixed;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 300;
-    background: rgba(12, 16, 26, 0.95);
-    border: 1px solid #00e5ff;
-    border-radius: 11px;
-    padding: 7px 12px;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    pointer-events: auto;
-  }
-  #edbar.act { display: flex; }
-  #mmod, #gmod {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 450;
-    background: rgba(6, 9, 15, 0.96);
-    flex-direction: column;
-    padding: 12px;
-  }
-  #mmod.act, #gmod.act { display: flex; }
-  #fullc {
-    flex: 1;
-    width: 100%;
-    border-radius: 10px;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    background: #101720;
-  }
-  .gcard {
-    margin: auto;
-    width: 100%;
-    max-width: 660px;
-    background: #141926;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 14px;
-    padding: 14px;
-    max-height: 92vh;
-    overflow-y: auto;
-  }
-  .sgrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-    gap: 7px;
-    margin: 7px 0 12px;
-  }
-  .sit {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    padding: 7px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 12px;
-  }
-  .tst {
-    position: fixed;
-    top: 58px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 600;
-    background: rgba(0, 0, 0, 0.9);
-```html
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Speed Drive | Dexi Games</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a0c;
+        }
+        #game-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* Стартовый экран */
+        #menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15,15,20,0.92), rgba(35,15,10,0.88));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+        .studio-badge {
+            font-size: 13px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #ff7b00;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        h1 {
+            font-size: clamp(36px, 8vw, 68px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #ffffff, #ffb700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+        }
+        .car-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 700px;
+            margin-bottom: 30px;
+        }
+        .car-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 125px;
+        }
+        .car-btn.active {
+            background: rgba(255, 123, 0, 0.25);
+            border-color: #ff7b00;
+            transform: translateY(-2px);
+        }
+        .car-btn .name {
+            font-weight: 700;
+            font-size: 15px;
+            display: block;
+        }
+        .car-btn .spec {
+            font-size: 11px;
+            color: #bbb;
+        }
+        #start-btn {
+            background: linear-gradient(90deg, #ff6a00, #ee0979);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+            padding: 16px 48px;
+            border-radius: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 25px rgba(255, 106, 0, 0.4);
+        }
+        #start-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Игровой HUD */
+        #hud {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        /* GTA-style мини-карта */
+        #minimap-container {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            width: 140px;
+            height: 140px;
+            border-radius: 14px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            background: #1a261d;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+        }
+        #minimap {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Спидометр и верхняя панель */
+        #top-bar {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            pointer-events: auto;
+        }
+        .hud-box {
+            background: rgba(15, 15, 20, 0.75);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        #speed-val {
+            font-size: 24px;
+            color: #ffb700;
+        }
+        .action-mini-btn {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Сенсорное управление (квадратные скругленные кнопки) */
+        .touch-controls {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .touch-left {
+            position: absolute;
+            bottom: 24px;
+            left: 180px;
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .ctrl-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: rgba(20, 20, 25, 0.65);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+        .ctrl-btn:active, .ctrl-btn.pressed {
+            background: rgba(255, 123, 0, 0.75);
+            border-color: #fff;
+            transform: scale(0.94);
+        }
+        .ctrl-nitro {
+            border-color: #00d2ff;
+            color: #00d2ff;
+            font-size: 15px;
+        }
+        .ctrl-nitro:active, .ctrl-nitro.pressed {
+            background: rgba(0, 210, 255, 0.7);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            #minimap-container {
+                top: 16px;
+                bottom: auto;
+                left: 16px;
+                width: 110px;
+                height: 110px;
+            }
+            .touch-left {
+                left: 20px;
+                bottom: 24px;
+            }
+            .touch-controls {
+                right: 20px;
+                bottom: 24px;
+            }
+            .ctrl-btn {
+                width: 58px;
+                height: 58px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="menu-overlay">
+    <div class="studio-badge">Dexi Games Presents</div>
+    <h1>Speed Drive</h1>
+    <div class="car-selector" id="car-list">
+        <button class="car-btn active" data-car="lambo">
+            <span class="name">Lamborghini</span>
+            <span class="spec">340 км/ч • Спорт</span>
+        </button>
+        <button class="car-btn" data-car="bugatti">
+            <span class="name">Bugatti</span>
+            <span class="spec">380 км/ч • Гиперкар</span>
+        </button>
+        <button class="car-btn" data-car="tesla">
+            <span class="name">Tesla</span>
+            <span class="spec">290 км/ч • Электро</span>
+        </button>
+        <button class="car-btn" data-car="kia">
+            <span class="name">Kia Sportage 3</span>
+            <span class="spec">215 км/ч • Кроссовер</span>
+        </button>
+        <button class="car-btn" data-car="lada">
+            <span class="name">Lada</span>
+            <span class="spec">185 км/ч • Классика</span>
+        </button>
+    </div>
+    <button id="start-btn">Играть</button>
+</div>
+
+<div id="hud">
+    <div id="minimap-container">
+        <canvas id="minimap" width="140" height="140"></canvas>
+    </div>
+
+    <div id="top-bar">
+        <button class="action-mini-btn" id="btn-menu">Гараж</button>
+        <button class="action-mini-btn" id="btn-reset">Сброс</button>
+        <div class="hud-box"><span id="speed-val">0</span> км/ч</div>
+    </div>
+
+    <div class="touch-left">
+        <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="ctrl-btn" id="btn-right">▶</div>
+    </div>
+
+    <div class="touch-controls">
+        <div class="ctrl-btn ctrl-nitro" id="btn-nitro">N2O</div>
+        <div class="ctrl-btn" id="btn-brake">S</div>
+        <div class="ctrl-btn" id="btn-gas">W</div>
+    </div>
+</div>
+
+<canvas id="game-canvas"></canvas>
+
+<script src="https://cloudflare.com"></script>
 <script>
-(function(){
-function m(a,b){return a/(1/b);}
-function gt(a,b){return a>b;}
-var ac=null,eo=null,eg=null,ef=null,bg=null,no=null,ng=null,rad=0,rt=null,RN=['ВЫКЛ','PHONK FM','SYNTH 80s','LIBERTY FM'],mp3=document.getElementById('mp3'),lp=false;
-function ea(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;ac=new A();eo=ac.createOscillator();ef=ac.createBiquadFilter();eg=ac.createGain();eo.type='sawtooth';eo.frequency.value=42;ef.type='lowpass';ef.frequency.value=180;eg.gain.value=0;eo.connect(ef);ef.connect(eg);eg.connect(ac.destination);eo.start();var bs=Math.floor(m(ac.sampleRate,2)),bf=ac.createBuffer(1,bs,ac.sampleRate),dt=bf.getChannelData(0);for(var i=0;gt(bs,i);i++)dt[i]=Math.random()+Math.random()-1;var ns=ac.createBufferSource();ns.buffer=bf;ns.loop=true;var fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1600;fl.Q.value=6;bg=ac.createGain();bg.gain.value=0;ns.connect(fl);fl.connect(bg);bg.connect(ac.destination);ns.start();no=ac.createOscillator();ng=ac.createGain();no.type='sine';no.frequency.value=520;ng.gain.value=0;no.connect(ng);ng.connect(ac.destination);no.start();}if(ac.state==='suspended')ac.resume();}
-function pLogo(){if(lp)return;try{ea();if(ac.state!=='running')return;lp=true;var sh=document.getElementById('shnt');if(sh)sh.style.display='none';var n=ac.currentTime,nt=[261.6,329.6,392,523.2];for(var i=0;gt(4,i);i++){var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(nt[i],n+m(i,.07));g.gain.setValueAtTime(.1,n+m(i,.07));g.gain.exponentialRampToValueAtTime(.001,n+1.2);o.connect(g);g.connect(ac.destination);o.start(n+m(i,.07));o.stop(n+1.25);}}catch(e){}}
-function pStart(){try{ea();var n=ac.currentTime;for(var i=0;gt(3,i);i++){var o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(110+m(i,15),n+m(i,.15));g.gain.setValueAtTime(.08,n+m(i,.15));g.gain.exponentialRampToValueAtTime(.001,n+m(i,.15)+.12);o.connect(g);g.connect(ac.destination);o.start(n+m(i,.15));o.stop(n+m(i,.15)+.13);}var r=ac.createOscillator(),rg=ac.createGain();r.type='sawtooth';r.frequency.setValueAtTime(55,n+.45);r.frequency.exponentialRampToValueAtTime(145,n+.7);r.frequency.exponentialRampToValueAtTime(48,n+1.2);rg.gain.setValueAtTime(.14,n+.45);rg.gain.exponentialRampToValueAtTime(.001,n+1.25);r.connect(rg);rg.connect(ac.destination);r.start(n+.45);r.stop(n+1.28);}catch(e){}}
-function sRad(){if(rt){clearInterval(rt);rt=null;}mp3.pause();if(!rad)return;ea();var b=0,pt=rad===1?{t:240,bs:[65.4,65.4,77.8,65.4,87.3,77.8,65.4,58.3],ld:[261.6,311.1,349.2,311.1,392,349.2,311.1,261.6]}:rad===2?{t:270,bs:[82.4,82.4,98,110,73.4,73.4,98,82.4],ld:[329.6,392,493.9,440,392,329.6,293.7,329.6]}:{t:460,bs:[110,110,130.8,146.8,98,98,123.5,130.8],ld:[440,493.9,523.3,493.9,392,440,493.9,329.6]};function tk(){if(!rad||!ac)return;var n=ac.currentTime;if(b%2===0){var k=ac.createOscillator(),kg=ac.createGain();k.frequency.setValueAtTime(135,n);k.frequency.exponentialRampToValueAtTime(36,n+.14);kg.gain.setValueAtTime(.14,n);kg.gain.exponentialRampToValueAtTime(.001,n+.16);k.connect(kg);kg.connect(ac.destination);k.start(n);k.stop(n+.17);}var bo=ac.createOscillator(),bg2=ac.createGain();bo.type='sawtooth';bo.frequency.setValueAtTime(pt.bs[b%8],n);bg2.gain.setValueAtTime(.055,n);bg2.gain.exponentialRampToValueAtTime(.001,n+.22);bo.connect(bg2);bg2.connect(ac.destination);bo.start(n);bo.stop(n+.24);var lo=ac.createOscillator(),lg=ac.createGain();lo.type='triangle';lo.frequency.setValueAtTime(pt.ld[b%8],n);lg.gain.setValueAtTime(.05,n);lg.gain.exponentialRampToValueAtTime(.001,n+.25);lo.connect(lg);lg.connect(ac.destination);lo.start(n);lo.stop(n+.26);b++;}tk();rt=setInterval(tk,pt.t);}
-document.getElementById('hrad').onclick=function(e){rad=(rad+1)%4;e.target.textContent='Радио: '+RN[rad];e.target.classList.toggle('on',gt(rad,0));sRad();toast(rad?'Радио: '+RN[rad]:'Радио выкл');};
-document.getElementById('mp3in').onchange=function(e){var f=e.target.files[0];if(!f)return;if(rt){clearInterval(rt);rt=null;}rad=0;mp3.src=URL.createObjectURL(f);mp3.play();var b=document.getElementById('hrad');b.textContent='Радио: MP3';b.classList.add('on');toast('Играет: '+f.name);};
-var CARS=[{id:'kia',n:'Kia Sportage 3',c:'#6d4c41',ms:54,ac:34,w:2.5,l:5,h:1.9,p:0},{id:'lada',n:'Lada Vesta',c:'#e53935',ms:52,ac:32,w:2.3,l:4.7,h:1.6,p:1000},{id:'tesla',n:'Tesla Model S',c:'#eceff1',ms:74,ac:56,w:2.5,l:5.1,h:1.5,p:1000},{id:'lambo',n:'Lamborghini',c:'#ffb300',ms:84,ac:62,w:2.6,l:5,h:1.3,p:1000},{id:'bugatti',n:'Bugatti Chiron',c:'#1e88e5',ms:94,ac:68,w:2.6,l:5.1,h:1.35,p:1000}],PAINTS=[{n:'Коричневый',c:'#6d4c41',p:200},{n:'Красный',c:'#e53935',p:200},{n:'Фиолетовый',c:'#8e24aa',p:200},{n:'Золотой',c:'#ffb300',p:200},{n:'Синий',c:'#1e88e5',p:200},{n:'Чёрный',c:'#1c1c24',p:200}],CLOTHES=[{n:'Спорт',c:'#26a69a',p:50},{n:'Кожанка',c:'#37474f',p:75},{n:'Худи Dexi',c:'#e53935',p:90},{n:'Костюм',c:'#1a237e',p:100}];
-var st={mon:1000,hp:100,ar:100,ni:100,own:['kia'],cur:'kia',cc:'#6d4c41',oc:'#26a69a',gfx:'ultra',tod:'sunset',go:false,pau:true,inC:true,wp:null};
-function toast(msg){var e=document.getElementById('tst');e.textContent=msg;e.classList.add('sh');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('sh');},2300);}
-function updUI(){var f=st.mon.toLocaleString('ru-RU')+' #';document.getElementById('mmon').textContent=f;document.getElementById('hmon').textContent=f;document.getElementById('gbal').textContent=f;document.getElementById('hpb').style.width=st.hp+'%';document.getElementById('arb').style.width=st.ar+'%';document.getElementById('nib').style.width=st.ni+'%';}
-function ulk(){pLogo();if(gt(rad,0)&&!rt)sRad();}
-window.addEventListener('pointerdown',ulk);window.addEventListener('touchstart',ulk);
-setTimeout(pLogo,250);
-setTimeout(function(){document.getElementById('dbox').style.display='none';document.getElementById('swrap').style.display='flex';},2300);
-setTimeout(function(){rad=3;document.getElementById('hrad').textContent='Радио: LIBERTY FM';document.getElementById('hrad').classList.add('on');sRad();var s=document.getElementById('spl');s.style.opacity='0';setTimeout(function(){s.style.display='none';document.getElementById('menu').style.display='flex';},600);},5300);
-var WS=2400,GP={x:140,z:140},KP={x:-420,z:-420},blds=[],rmps=[],npcs=[];
-(function(){var kx=KP.x,kz=KP.z;blds.push({x:kx,z:kz-140,w:280,d:14,h:18,c:'#f5f5f5',r:'#b71c1c',t:'k'},{x:kx,z:kz+140,w:280,d:14,h:18,c:'#f5f5f5',r:'#b71c1c',t:'k'},{x:kx-140,z:kz,w:14,d:280,h:18,c:'#f5f5f5',r:'#b71c1c',t:'k'},{x:kx+140,z:kz,w:14,d:280,h:18,c:'#f5f5f5',r:'#b71c1c',t:'k'},{x:kx,z:kz-20,w:68,d:68,h:46,c:'#fff',r:'#00acc1',t:'k'});var tw=[[-140,-140],[140,-140],[-140,140],[140,140],[0,145]];for(var j=0;gt(tw.length,j);j++)blds.push({x:kx+tw[j][0],z:kz+tw[j][1],w:26,d:26,h:38,c:'#fff',r:'#1b5e20',t:'k'});for(var gx=-900;gt(901,gx);gx+=260)for(var gz=-900;gt(901,gz);gz+=260){if(gt(180,Math.hypot(gx,gz))||gt(160,Math.hypot(gx-GP.x,gz-GP.z))||gt(260,Math.hypot(gx-kx,gz-kz)))continue;var z=(Math.abs(gx)+Math.abs(gz))%3;if(z===0){for(var ox=-65;gt(66,ox);ox+=65)for(var oz=-65;gt(66,oz);oz+=65)blds.push({x:gx+ox,z:gz+oz,w:34,d:30,h:11,c:'#ffe0b2',r:'#8d6e63',t:'h'});}else if(z===1){blds.push({x:gx-48,z:gz,w:42,d:115,h:28,c:'#cfd8dc',r:'#546e7a',t:'a'},{x:gx+48,z:gz,w:42,d:115,h:28,c:'#d7ccc8',r:'#4e342e',t:'a'});}else{blds.push({x:gx-50,z:gz-45,w:54,d:54,h:52,c:'#b0bec5',r:'#37474f',t:'a'},{x:gx+50,z:gz+45,w:54,d:54,h:52,c:'#90a4ae',r:'#263238',t:'a'});}}blds.push({x:GP.x,z:GP.z-28,w:46,d:32,h:16,c:'#263238',r:'#00e676',t:'g'});var rl2=[{x:0,z:-260,a:0},{x:260,z:0,a:Math.PI/2},{x:-260,z:260,a:0},{x:520,z:-520,a:Math.PI/2}];for(var k=0;gt(rl2.length,k);k++)rmps.push({x:rl2[k].x,z:rl2[k].z,a:rl2[k].a,w:18,l:28,h:6.5,cd:0});var sc=['#ff5252','#448aff','#69f0ae','#ffd740','#e040fb'];for(var i=0;gt(55,i);i++){var rl=m(Math.floor(m(Math.random(),7))-3,260),so=m(gt(Math.random(),.5)?1:-1,18),ax=gt(Math.random(),.5);npcs.push({x:ax?(m(Math.random(),1600)-800):rl+so,z:ax?rl+so:(m(Math.random(),1600)-800),vx:ax?4.5:0,vz:ax?0:4.5,c:sc[i%5]});}})();
-var car={x:0,y:0,z:40,vy:0,a:0,sp:0},pl={x:6,y:0,z:40,a:0},keys={},ti={l:0,r:0,g:0,b:0,n:0},ed=false;
-window.onkeydown=function(e){keys[e.code]=1;if(e.code==='KeyF')togCar();if(e.code==='Escape'&&st.go)togPau();};window.onkeyup=function(e){keys[e.code]=0;};
-['l','r','g','b','n'].forEach(function(k){var b=document.getElementById('b'+k);b.onpointerdown=function(e){if(!ed){e.preventDefault();ti[k]=1;b.classList.add('pr');}};var u=function(e){if(!ed){e.preventDefault();ti[k]=0;b.classList.remove('pr');}};b.onpointerup=u;b.onpointerleave=u;b.onpointercancel=u;});
-document.getElementById('be').onclick=function(){if(!ed)togCar();};
-function togCar(){if(st.inC){st.inC=false;pl.x=car.x+m(Math.cos(car.a),3.8);pl.z=car.z-m(Math.sin(car.a),3.8);pl.a=car.a;document.getElementById('be').textContent='СЕСТЬ';if(eg)eg.gain.value=0;toast('Вы вышли из машины');}else if(gt(9,Math.hypot(pl.x-car.x,pl.z-car.z))){st.inC=true;document.getElementById('be').textContent='ВЫЙТИ';pStart();toast('Двигатель запущен!');}else toast('Подойдите ближе к машине!');}
-var ebs=document.querySelectorAll('.cbtn');ebs.forEach(function(b){var dr=0,ox=0,oy=0;b.onpointerdown=function(e){if(!ed)return;dr=1;var r=b.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;};window.addEventListener('pointermove',function(e){if(!dr||!ed)return;b.style.left=(e.clientX-ox)+'px';b.style.top=(e.clientY-oy)+'px';b.style.right='auto';b.style.bottom='auto';});window.addEventListener('pointerup',function(){dr=0;});});
+    // Конфигурация машин
+    const CARS = {
+        lambo:   { name: 'Lamborghini',     color: 0xffaa00, maxSpeed: 95,  accel: 42, turn: 2.3, height: 0.55, width: 2.1, length: 4.5, suv: false },
+        bugatti: { name: 'Bugatti',         color: 0x0055ff, maxSpeed: 108, accel: 46, turn: 2.1, height: 0.52, width: 2.15,length: 4.6, suv: false },
+        tesla:   { name: 'Tesla',           color: 0xe6e6e6, maxSpeed: 82,  accel: 50, turn: 2.4, height: 0.65, width: 2.0, length: 4.6, suv: false },
+        kia:     { name: 'Kia Sportage 3',  color: 0x5c3a21, maxSpeed: 64,  accel: 32, turn: 2.2, height: 0.90, width: 2.05,length: 4.4, suv: true  },
+        lada:    { name: 'Lada',            color: 0xb81d13, maxSpeed: 54,  accel: 26, turn: 2.5, height: 0.72, width: 1.75,length: 4.1, suv: false }
+    };
+
+    let selectedCarKey = 'lambo';
+    let isPlaying = false;
+
+    // Состояние управления
+    const input = { forward: false, backward: false, left: false, right: false, nitro: false };
+
+    // Физика авто
+    const state = {
+        x: 0, y: 0, z: 0,
+        vx: 0, vy: 0, vz: 0,
+        speed: 0,
+        angle: 0,
+        onGround: true
+    };
+
+    // Сцена Three.js
+    const canvas = document.getElementById('game-canvas');
