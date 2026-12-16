@@ -1,251 +1,366 @@
-
-            border-radius: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-            min-width: 125px;
-        }
-        .car-btn.active {
-            background: rgba(255, 123, 0, 0.25);
-            border-color: #ff7b00;
-            transform: translateY(-2px);
-        }
-        .car-btn .name {
-            font-weight: 700;
-            font-size: 15px;
-            display: block;
-        }
-        .car-btn .spec {
-            font-size: 11px;
-            color: #bbb;
-        }
-        #start-btn {
-            background: linear-gradient(90deg, #ff6a00, #ee0979);
-            border: none;
-            color: #fff;
-            font-size: 20px;
-            font-weight: 800;
-            padding: 16px 48px;
-            border-radius: 14px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 10px 25px rgba(255, 106, 0, 0.4);
-        }
-        #start-btn:active {
-            transform: scale(0.97);
-        }
-
-        /* Игровой HUD */
-        #hud {
-            display: none;
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 10;
-        }
-        
-        /* GTA-style мини-карта */
-        #minimap-container {
-            position: absolute;
-            bottom: 24px;
-            left: 24px;
-            width: 140px;
-            height: 140px;
-            border-radius: 14px;
-            border: 3px solid rgba(255, 255, 255, 0.8);
-            background: #1a261d;
-            overflow: hidden;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-        }
-        #minimap {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        /* Спидометр и верхняя панель */
-        #top-bar {
-            position: absolute;
-            top: 16px;
-            right: 20px;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            pointer-events: auto;
-        }
-        .hud-box {
-            background: rgba(15, 15, 20, 0.75);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255,255,255,0.15);
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-weight: 700;
-        }
-        #speed-val {
-            font-size: 24px;
-            color: #ffb700;
-        }
-        .action-mini-btn {
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.25);
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* Сенсорное управление (квадратные скругленные кнопки) */
-        .touch-controls {
-            position: absolute;
-            bottom: 24px;
-            right: 24px;
-            display: flex;
-            gap: 12px;
-            pointer-events: auto;
-        }
-        .touch-left {
-            position: absolute;
-            bottom: 24px;
-            left: 180px;
-            display: flex;
-            gap: 12px;
-            pointer-events: auto;
-        }
-        .ctrl-btn {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            background: rgba(20, 20, 25, 0.65);
-            border: 2px solid rgba(255, 255, 255, 0.35);
-            color: #fff;
-            font-size: 22px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            touch-action: manipulation;
-        }
-        .ctrl-btn:active, .ctrl-btn.pressed {
-            background: rgba(255, 123, 0, 0.75);
-            border-color: #fff;
-            transform: scale(0.94);
-        }
-        .ctrl-nitro {
-            border-color: #00d2ff;
-            color: #00d2ff;
-            font-size: 15px;
-        }
-        .ctrl-nitro:active, .ctrl-nitro.pressed {
-            background: rgba(0, 210, 255, 0.7);
-            color: #fff;
-        }
-
-        @media (max-width: 768px) {
-            #minimap-container {
-                top: 16px;
-                bottom: auto;
-                left: 16px;
-                width: 110px;
-                height: 110px;
-            }
-            .touch-left {
-                left: 20px;
-                bottom: 24px;
-            }
-            .touch-controls {
-                right: 20px;
-                bottom: 24px;
-            }
-            .ctrl-btn {
-                width: 58px;
-                height: 58px;
-            }
-        }
-    </style>
-</head>
-<body>
-
-<div id="menu-overlay">
-    <div class="studio-badge">Dexi Games Presents</div>
-    <h1>Speed Drive</h1>
-    <div class="car-selector" id="car-list">
-        <button class="car-btn active" data-car="lambo">
-            <span class="name">Lamborghini</span>
-            <span class="spec">340 км/ч • Спорт</span>
-        </button>
-        <button class="car-btn" data-car="bugatti">
-            <span class="name">Bugatti</span>
-            <span class="spec">380 км/ч • Гиперкар</span>
-        </button>
-        <button class="car-btn" data-car="tesla">
-            <span class="name">Tesla</span>
-            <span class="spec">290 км/ч • Электро</span>
-        </button>
-        <button class="car-btn" data-car="kia">
-            <span class="name">Kia Sportage 3</span>
-            <span class="spec">215 км/ч • Кроссовер</span>
-        </button>
-        <button class="car-btn" data-car="lada">
-            <span class="name">Lada</span>
-            <span class="spec">185 км/ч • Классика</span>
-        </button>
-    </div>
-    <button id="start-btn">Играть</button>
-</div>
-
-<div id="hud">
-    <div id="minimap-container">
-        <canvas id="minimap" width="140" height="140"></canvas>
-    </div>
-
-    <div id="top-bar">
-        <button class="action-mini-btn" id="btn-menu">Гараж</button>
-        <button class="action-mini-btn" id="btn-reset">Сброс</button>
-        <div class="hud-box"><span id="speed-val">0</span> км/ч</div>
-    </div>
-
-    <div class="touch-left">
-        <div class="ctrl-btn" id="btn-left">◀</div>
-        <div class="ctrl-btn" id="btn-right">▶</div>
-    </div>
-
-    <div class="touch-controls">
-        <div class="ctrl-btn ctrl-nitro" id="btn-nitro">N2O</div>
-        <div class="ctrl-btn" id="btn-brake">S</div>
-        <div class="ctrl-btn" id="btn-gas">W</div>
-    </div>
-</div>
-
-<canvas id="game-canvas"></canvas>
-
-<script src="https://cloudflare.com"></script>
-<script>
-    // Конфигурация машин
-    const CARS = {
-        lambo:   { name: 'Lamborghini',     color: 0xffaa00, maxSpeed: 95,  accel: 42, turn: 2.3, height: 0.55, width: 2.1, length: 4.5, suv: false },
-        bugatti: { name: 'Bugatti',         color: 0x0055ff, maxSpeed: 108, accel: 46, turn: 2.1, height: 0.52, width: 2.15,length: 4.6, suv: false },
-        tesla:   { name: 'Tesla',           color: 0xe6e6e6, maxSpeed: 82,  accel: 50, turn: 2.4, height: 0.65, width: 2.0, length: 4.6, suv: false },
-        kia:     { name: 'Kia Sportage 3',  color: 0x5c3a21, maxSpeed: 64,  accel: 32, turn: 2.2, height: 0.90, width: 2.05,length: 4.4, suv: true  },
-        lada:    { name: 'Lada',            color: 0xb81d13, maxSpeed: 54,  accel: 26, turn: 2.5, height: 0.72, width: 1.75,length: 4.1, suv: false }
-    };
-
-    let selectedCarKey = 'lambo';
-    let isPlaying = false;
-
-    // Состояние управления
-    const input = { forward: false, backward: false, left: false, right: false, nitro: false };
-
-    // Физика авто
-    const state = {
-        x: 0, y: 0, z: 0,
-        vx: 0, vy: 0, vz: 0,
-        speed: 0,
-        angle: 0,
-        onGround: true
-    };
-
-    // Сцена Three.js
-    const canvas = document.getElementById('game-canvas');
+#   
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+  <meta charset="utf-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+  <title>Speed Drive</title>  
+  <style>  
+    :root {  
+      --bg-dark: #0f172a;  
+      --accent: #ff7b00;  
+      --hud-bg: rgba(15, 15, 20, 0.85);  
+    }  
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }  
+    body {  
+      background: var(--bg-dark);  
+      color: #fff;  
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;  
+      overflow: hidden;  
+      height: 100vh;  
+      width: 100vw;  
+    }  
+  
+    /* Экраны */  
+    #start-screen, #game-ui {  
+      position: absolute; inset: 0;  
+      display: flex; flex-direction: column;  
+      align-items: center; justify-content: center;  
+    }  
+    #start-screen { background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }  
+    #start-screen h1 {  
+      font-size: 3rem; margin-bottom: 1.5rem; text-align: center;  
+      text-shadow: 0 0 20px rgba(255, 123, 0, 0.5);  
+    }  
+    #start-screen p { color: #94a3b8; margin-bottom: 1.5rem; }  
+  
+    /* Список машин */  
+    .car-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 92%; }  
+    .car-card {  
+      background: var(--hud-bg);  
+      border: 2px solid rgba(255,255,255,0.12);  
+      border-radius: 12px; padding: 14px 18px;  
+      text-align: center; cursor: pointer;  
+      transition: transform 0.15s, border-color 0.15s;  
+    }  
+    .car-card.selected { border-color: var(--accent); background: rgba(255, 123, 0, 0.2); }  
+    .car-card:active { transform: scale(0.95); }  
+    .car-name { font-weight: 700; font-size: 1rem; display: block; margin-bottom: 4px; }  
+    .car-speed { color: var(--accent); font-weight: bold; font-size: 0.85rem; }  
+  
+    /* Кнопка старта */  
+    #start-btn {  
+      margin-top: 30px; padding: 16px 48px;  
+      background: linear-gradient(90deg, #ff6a00, #ee0979);  
+      border: none; color: #fff; font-size: 1.1rem; font-weight: 800;  
+      border-radius: 14px; cursor: pointer; text-transform: uppercase;  
+      letter-spacing: 1px; opacity: 0.4; pointer-events: none;  
+      box-shadow: 0 10px 25px rgba(255, 106, 0, 0.4);  
+      transition: transform 0.2s, opacity 0.2s;  
+    }  
+    #start-btn.enabled { opacity: 1; pointer-events: auto; }  
+    #start-btn:active { transform: scale(0.95); }  
+  
+    /* Игровой экран */  
+    #game-ui { display: none; }  
+  
+    /* Верхняя панель HUD */  
+    #top-bar {  
+      position: absolute; top: 16px; right: 16px;  
+      display: flex; gap: 10px; align-items: center;  
+    }  
+    .hud-box {  
+      background: var(--hud-bg); border: 1px solid rgba(255,255,255,0.15);  
+      border-radius: 12px; padding: 10px 14px;  
+      font-weight: 700; font-size: 0.95rem;  
+      display: flex; align-items: center; gap: 8px;  
+    }  
+    #speed-val { color: var(--accent); font-size: 1.4rem; font-weight: 900; min-width: 52px; text-align: right; }  
+  
+    /* Полоска нитро */  
+    #n2o-bar {  
+      width: 80px; height: 8px; background: #334155;  
+      border-radius: 4px; overflow: hidden;  
+    }  
+    #n2o-fill { width: 0%; height: 100%; background: #00d2ff; border-radius: 4px; transition: width 0.1s; }  
+  
+    /* Мини-карта */  
+    #minimap-container {  
+      position: absolute; top: 16px; left: 16px;  
+      width: 130px; height: 130px;  
+      border-radius: 14px; border: 3px solid rgba(255,255,255,0.6);  
+      background: #1a261d; overflow: hidden;  
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);  
+    }  
+    #minimap-canvas { width: 100%; height: 100%; display: block; }  
+  
+    /* Кнопки управления */  
+    .ctrl-btn {  
+      width: 64px; height: 64px; border-radius: 16px;  
+      background: rgba(20, 20, 25, 0.65);  
+      border: 2px solid rgba(255, 255, 255, 0.35);  
+      color: #fff; font-size: 1.1rem; font-weight: 800;  
+      display: flex; align-items: center; justify-content: center;  
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;  
+    }  
+    .ctrl-btn:active, .ctrl-btn.pressed {  
+      background: rgba(255, 123, 0, 0.75);  
+      border-color: #fff; transform: scale(0.94);  
+    }  
+    .ctrl-nitro { border-color: #00d2ff; color: #00d2ff; font-size: 0.9rem; }  
+    .ctrl-nitro:active, .ctrl-nitro.pressed { background: rgba(0, 210, 255, 0.7); color: #fff; }  
+  
+    .touch-gas {  
+      position: absolute; bottom: 24px; right: 24px;  
+      display: flex; flex-direction: column; gap: 12px;  
+    }  
+    .touch-turn {  
+      position: absolute; bottom: 24px; left: 24px;  
+      display: flex; gap: 12px;  
+    }  
+  
+    /* Кнопка выхода в меню */  
+    #menu-btn {  
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);  
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3);  
+      color: #fff; padding: 10px 24px; border-radius: 12px;  
+      font-weight: 700; font-size: 0.9rem;  
+    }  
+  
+    @media (max-width: 768px) {  
+      #start-screen h1 { font-size: 2rem; }  
+      #minimap-container { width: 100px; height: 100px; }  
+      .ctrl-btn { width: 58px; height: 58px; }  
+    }  
+  </style>  
+</head>  
+<body>  
+  
+  <!-- Экран выбора машины -->  
+  <div id="start-screen">  
+    <h1>Speed Drive</h1>  
+    <p>Выбери машину, чтобы начать</p>  
+    <div class="car-list" id="car-list"></div>  
+    <button id="start-btn">Играть</button>  
+  </div>  
+  
+  <!-- Игровой экран -->  
+  <div id="game-ui">  
+    <div id="minimap-container">  
+      <canvas id="minimap-canvas" width="200" height="200"></canvas>  
+    </div>  
+  
+    <div id="top-bar">  
+      <div class="hud-box">  
+        <span>N2O</span>  
+        <div id="n2o-bar"><div id="n2o-fill"></div></div>  
+      </div>  
+      <div class="hud-box">  
+        <span id="speed-val">0</span>  
+        <span>км/ч</span>  
+      </div>  
+    </div>  
+  
+    <div class="touch-turn">  
+      <div class="ctrl-btn" id="btn-left">←</div>  
+      <div class="ctrl-btn" id="btn-right">→</div>  
+    </div>  
+  
+    <div class="touch-gas">  
+      <div class="ctrl-btn" id="btn-accel">ГАЗ</div>  
+      <div class="ctrl-btn" id="btn-brake">ТОРМОЗ</div>  
+      <div class="ctrl-btn ctrl-nitro" id="btn-nitro">N2O</div>  
+    </div>  
+  
+    <button id="menu-btn">В меню</button>  
+  </div>  
+  
+  <script>  
+    // Машины  
+    var cars = [  
+      { name: 'Lamborghini', speed: 340, color: '#ef4444', accel: 2.2 },  
+      { name: 'Bugatti',     speed: 380, color: '#f59e0b', accel: 2.4 },  
+      { name: 'Tesla',       speed: 290, color: '#3b82f6', accel: 2.6 },  
+      { name: 'Kia Sportage',speed: 215, color: '#10b981', accel: 1.6 },  
+      { name: 'Lada',        speed: 185, color: '#a78bfa', accel: 1.2 }  
+    ];  
+  
+    var currentCar = null;  
+    var speed = 0;  
+    var carX = 0.5;          // позиция машины на дороге (0..1)  
+    var n2o = 0;             // заряд нитро  
+    var gas = false, brake = false, nitro = false;  
+    var turn = 0;            // -1 влево, 1 вправо  
+    var roadOffset = 0;  
+    var obstacles = [];      // препятствия на дороге  
+    var running = false;  
+    var nextObstacle = 60;  
+  
+    var carList = document.getElementById('car-list');  
+    var startBtn = document.getElementById('start-btn');  
+    var startScreen = document.getElementById('start-screen');  
+    var gameUI = document.getElementById('game-ui');  
+    var speedVal = document.getElementById('speed-val');  
+    var n2oFill = document.getElementById('n2o-fill');  
+    var canvas = document.getElementById('minimap-canvas');  
+    var ctx = canvas.getContext('2d');  
+  
+    // Создаём карточки машин  
+    for (var i = 0; i < cars.length; i++) {  
+      (function(car) {  
+        var card = document.createElement('div');  
+        card.className = 'car-card';  
+        card.innerHTML = '<span class="car-name">' + car.name + '</span>' +  
+                         '<span class="car-speed">' + car.speed + ' км/ч</span>';  
+        card.onclick = function() {  
+          currentCar = car;  
+          var all = document.querySelectorAll('.car-card');  
+          for (var j = 0; j < all.length; j++) all[j].classList.remove('selected');  
+          card.classList.add('selected');  
+          startBtn.classList.add('enabled');  
+        };  
+        carList.appendChild(card);  
+      })(cars[i]);  
+    }  
+  
+    startBtn.onclick = function() {  
+      if (!currentCar) return;  
+      speed = 0; carX = 0.5; n2o = 0; roadOffset = 0;  
+      obstacles = []; nextObstacle = 60;  
+      startScreen.style.display = 'none';  
+      gameUI.style.display = 'flex';  
+      running = true;  
+      requestAnimationFrame(loop);  
+    };  
+  
+    document.getElementById('menu-btn').onclick = function() {  
+      running = false;  
+      gameUI.style.display = 'none';  
+      startScreen.style.display = 'flex';  
+    };  
+  
+    // Управление кнопками (мышь + палец)  
+    function bindHold(id, on, off) {  
+      var el = document.getElementById(id);  
+      function down(e) { e.preventDefault(); el.classList.add('pressed'); on(); }  
+      function up(e) { if (e) e.preventDefault(); el.classList.remove('pressed'); off(); }  
+      el.addEventListener('mousedown', down);  
+      el.addEventListener('touchstart', down, { passive: false });  
+      el.addEventListener('mouseup', up);  
+      el.addEventListener('mouseleave', up);  
+      el.addEventListener('touchend', up);  
+      el.addEventListener('touchcancel', up);  
+    }  
+    bindHold('btn-accel', function(){ gas = true; },   function(){ gas = false; });  
+    bindHold('btn-brake', function(){ brake = true; }, function(){ brake = false; });  
+    bindHold('btn-nitro', function(){ nitro = true; }, function(){ nitro = false; });  
+    bindHold('btn-left',  function(){ turn = -1; },    function(){ if (turn === -1) turn = 0; });  
+    bindHold('btn-right', function(){ turn = 1; },     function(){ if (turn === 1) turn = 0; });  
+  
+    // Клавиатура для компьютера  
+    document.addEventListener('keydown', function(e) {  
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') gas = true;  
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') brake = true;  
+      if (e.code === 'Space') nitro = true;  
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') turn = -1;  
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') turn = 1;  
+    });  
+    document.addEventListener('keyup', function(e) {  
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') gas = false;  
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') brake = false;  
+      if (e.code === 'Space') nitro = false;  
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') { if (turn === -1) turn = 0; }  
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') { if (turn === 1) turn = 0; }  
+    });  
+  
+    // Игровой цикл  
+    function loop() {  
+      if (!running) return;  
+  
+      // Физика  
+      var maxSpd = currentCar.speed * (nitro && n2o > 0 ? 1.3 : 1);  
+      if (gas) speed += currentCar.accel * (nitro && n2o > 0 ? 1.8 : 1);  
+      else speed *= 0.985;  
+      if (brake) speed -= 3;  
+      if (speed < 0) speed = 0;  
+      if (speed > maxSpd) speed = maxSpd;  
+  
+      // Нитро тратится и копится  
+      if (nitro && n2o > 0) n2o = Math.max(0, n2o - 0.5);  
+      else if (gas) n2o = Math.min(100, n2o + 0.15);  
+      n2oFill.style.width = n2o + '%';  
+  
+      // Поворот  
+      carX += turn * (speed / maxSpd) * 0.012;  
+      if (carX < 0.12) carX = 0.12;  
+      if (carX > 0.88) carX = 0.88;  
+  
+      // Движение дороги и препятствий  
+      roadOffset += speed * 0.06;  
+      nextObstacle -= speed * 0.06;  
+      if (nextObstacle <= 0) {  
+        obstacles.push({ x: 0.2 + Math.random() * 0.6, y: -0.1, color: ['#ef4444','#3b82f6','#10b981'][Math.floor(Math.random()*3)] });  
+        nextObstacle = 80 + Math.random() * 60;  
+      }  
+      for (var k = obstacles.length - 1; k >= 0; k--) {  
+        obstacles[k].y += speed * 0.0006;  
+        if (obstacles[k].y > 1.1) obstacles.splice(k, 1);  
+      }  
+  
+      // Столкновение  
+      for (var m = 0; m < obstacles.length; m++) {  
+        var ob = obstacles[m];  
+        if (ob.y > 0.78 && ob.y < 0.92 && Math.abs(ob.x - carX) < 0.07) {  
+          speed = speed * 0.3; // удар — сбрасываем скорость  
+        }  
+      }  
+  
+      // HUD  
+      speedVal.textContent = Math.floor(speed);  
+  
+      // Рисуем мини-карту  
+      drawMinimap();  
+      requestAnimationFrame(loop);  
+    }  
+  
+    function drawMinimap() {  
+      var w = canvas.width, h = canvas.height;  
+      // Трава  
+      ctx.fillStyle = '#1a3a1f';  
+      ctx.fillRect(0, 0, w, h);  
+      // Дорога  
+      ctx.fillStyle = '#2b2b33';  
+      ctx.fillRect(w * 0.1, 0, w * 0.8, h);  
+      // Обочина  
+      ctx.strokeStyle = '#f8fafc';  
+      ctx.lineWidth = 3;  
+      ctx.beginPath();  
+      ctx.moveTo(w * 0.1, 0); ctx.lineTo(w * 0.1, h);  
+      ctx.moveTo(w * 0.9, 0); ctx.lineTo(w * 0.9, h);  
+      ctx.stroke();  
+      // Разметка (движется вниз — эффект дороги)  
+      ctx.strokeStyle = '#fbbf24';  
+      ctx.lineWidth = 4;  
+      for (var y = -40 + (roadOffset % 80); y < h; y += 80) {  
+        ctx.beginPath();  
+        ctx.moveTo(w / 2, y);  
+        ctx.lineTo(w / 2, y + 40);  
+        ctx.stroke();  
+      }  
+      // Препятствия  
+      for (var i = 0; i < obstacles.length; i++) {  
+        var ob = obstacles[i];  
+        ctx.fillStyle = ob.color;  
+        ctx.fillRect(w * ob.x - 12, h * ob.y - 16, 24, 32);  
+      }  
+      // Машина игрока  
+      ctx.fillStyle = currentCar ? currentCar.color : '#fff';  
+      var px = w * carX - 12, py = h * 0.84;  
+      ctx.fillRect(px, py, 24, 36);  
+      // Стекло  
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';  
+      ctx.fillRect(px + 4, py + 6, 16, 8);  
+    }  
+  </script>  
+</body>  
+</html>  
