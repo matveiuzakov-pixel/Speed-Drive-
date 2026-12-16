@@ -1,0 +1,194 @@
+#   
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+<title>Speed Drive — Dexi Games</title>  
+<style>  
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }  
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #07070c; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #fff; }  
+  canvas { display: block; width: 100%; height: 100%; }  
+  
+  #rotate-overlay {  
+    display: none; position: fixed; inset: 0; z-index: 9999;  
+    background: radial-gradient(circle at center, #1c102e, #06060a);  
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;  
+  }  
+  @media screen and (orientation: portrait) { #rotate-overlay { display: flex; } }  
+  .phone-icon {  
+    width: 64px; height: 110px; border: 4px solid #ff2a6d; border-radius: 14px;  
+    margin-bottom: 20px; animation: rotatePhone 1.8s ease-in-out infinite;  
+  }  
+  @keyframes rotatePhone { 0%, 20% { transform: rotate(0deg); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }  
+  
+  #splash-screen {  
+    position: fixed; inset: 0; z-index: 500; background: #050508;  
+    display: flex; flex-direction: column; align-items: center; justify-content: center;  
+    transition: opacity 0.7s ease;  
+  }  
+  #dexi-box {  
+    width: 200px; height: 200px; border-radius: 40px;  
+    background: linear-gradient(135deg, #ff1e42, #7b1fa2, #ff1e42);  
+    background-size: 250% 250%;  
+    animation: gradShift 3s ease infinite, popIn 0.6s ease;  
+    display: flex; flex-direction: column; align-items: center; justify-content: center;  
+    box-shadow: 0 0 55px rgba(210, 30, 120, 0.65);  
+  }  
+  #dexi-box .t1 { font-size: 46px; font-weight: 900; line-height: 1; }  
+  #dexi-box .t2 { font-size: 32px; font-weight: 700; line-height: 1.1; }  
+  @keyframes gradShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }  
+  @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }  
+  
+  #speed-title-wrap { display: none; align-items: center; gap: 16px; animation: popIn 0.6s ease forwards; }  
+  #speed-title {  
+    font-size: clamp(36px, 6vw, 68px); font-weight: 900; font-style: italic;  
+    background: linear-gradient(90deg, #fff, #ffb74d, #ff4081);  
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;  
+  }  
+  .wheel-svg { width: 64px; height: 64px; animation: spinWheel 1.5s linear infinite; }  
+  @keyframes spinWheel { 100% { transform: rotate(360deg); } }  
+  
+  #menu-overlay {  
+    display: none; position: fixed; inset: 0; z-index: 400;  
+    background: linear-gradient(90deg, rgba(8,10,16,0.94) 0%, rgba(12,14,22,0.75) 60%, rgba(12,14,22,0.4) 100%);  
+    padding: 32px 6%; flex-direction: column; justify-content: space-between;  
+  }  
+  .gta-header { display: flex; justify-content: space-between; align-items: center; }  
+  .gta-logo { font-size: 38px; font-weight: 900; font-style: italic; }  
+  .gta-logo span { color: #ff9800; }  
+  .menu-cols { display: flex; gap: 32px; flex: 1; margin-top: 22px; overflow-y: auto; }  
+  .menu-nav { display: flex; flex-direction: column; gap: 10px; min-width: 240px; }  
+  .menu-btn {  
+    background: rgba(255,255,255,0.06); border: none; border-left: 4px solid transparent;  
+    color: #ddd; font-size: 18px; font-weight: 700; text-align: left; padding: 12px 18px; cursor: pointer;  
+  }  
+  .menu-btn:hover, .menu-btn.active { background: rgba(255, 152, 0, 0.22); border-left-color: #ff9800; color: #fff; }  
+  .menu-panel {  
+    flex: 1; max-width: 580px; background: rgba(15, 18, 28, 0.88);  
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 20px;  
+    display: none; flex-direction: column; gap: 14px;  
+  }  
+  .menu-panel.visible { display: flex; }  
+  .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }  
+  .chip {  
+    padding: 7px 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);  
+    background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; font-weight: 600; font-size: 13px;  
+  }  
+  .chip.active { background: #ff9800; color: #111; border-color: #ff9800; }  
+  
+  #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 100; }  
+  .hud-top-right {  
+    position: absolute; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px;  
+    pointer-events: auto;  
+  }  
+  .money-badge {  
+    background: rgba(8, 12, 18, 0.84); border: 1px solid rgba(105, 240, 174, 0.55);  
+    padding: 6px 15px; border-radius: 10px; font-size: 22px; font-weight: 900; color: #69f0ae;  
+    text-shadow: 0 2px 6px #000;  
+  }  
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }  
+  .hud-icon-btn {  
+    background: rgba(15, 18, 26, 0.88); border: 1px solid rgba(255,255,255,0.25);  
+    color: #fff; padding: 7px 12px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer;  
+  }  
+  .hud-icon-btn.radio-on { border-color: #ff4081; color: #ff80ab; }  
+  
+  #gta6-radar-box {  
+    position: absolute; bottom: 16px; left: 16px; width: 215px; pointer-events: auto;  
+    background: rgba(10, 14, 20, 0.88); padding: 5px; border-radius: 12px;  
+    border: 2px solid rgba(255, 255, 255, 0.82);  
+    box-shadow: 0 8px 25px rgba(0,0,0,0.8);  
+  }  
+  #minimap-wrap { width: 100%; height: 120px; border-radius: 8px; overflow: hidden; position: relative; cursor: pointer; }  
+  #minimap-canvas { width: 100%; height: 100%; display: block; }  
+  .gta6-bars { display: flex; gap: 4px; margin-top: 5px; height: 8px; }  
+  .bar-bg { flex: 1; background: rgba(255,255,255,0.18); border-radius: 3px; overflow: hidden; }  
+  .bar-hp { width: 100%; height: 100%; background: #4caf50; transition: width 0.2s; }  
+  .bar-armor { width: 100%; height: 100%; background: #29b6f6; transition: width 0.2s; }  
+  .bar-nitro { width: 100%; height: 100%; background: #ffb300; transition: width 0.1s; }  
+  
+  .ctrl-btn {  
+    position: absolute; pointer-events: auto;  
+    background: rgba(20, 24, 34, 0.74); border: 2px solid rgba(255,255,255,0.35);  
+    color: #fff; font-weight: 900; font-size: 15px;  
+    display: flex; align-items: center; justify-content: center; touch-action: none;  
+  }  
+  .ctrl-btn:active, .ctrl-btn.pressed { background: rgba(255, 152, 0, 0.82); transform: scale(0.95); }  
+  .ctrl-btn.edit-mode { border: 2px dashed #00e5ff; background: rgba(0, 229, 255, 0.25); }  
+  
+  #btn-left  { left: 248px; bottom: 20px; width: 66px; height: 66px; border-radius: 16px; }  
+  #btn-right { left: 326px; bottom: 20px; width: 66px; height: 66px; border-radius: 16px; }  
+  #btn-gas   { right: 20px; bottom: 20px; width: 74px; height: 92px; border-radius: 18px; }  
+  #btn-brake { right: 106px; bottom: 20px; width: 70px; height: 70px; border-radius: 18px; }  
+  #btn-nitro { right: 20px; bottom: 124px; width: 74px; height: 50px; border-radius: 14px; color: #00e5ff; }  
+  #btn-exit  { right: 106px; bottom: 102px; width: 70px; height: 50px; border-radius: 14px; font-size: 11px; }  
+  
+  #layout-editor-bar {  
+    display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 300;  
+    background: rgba(12, 16, 26, 0.95); border: 1px solid #00e5ff; border-radius: 12px;  
+    padding: 10px 16px; gap: 14px; align-items: center; flex-wrap: wrap; pointer-events: auto;  
+  }  
+  #layout-editor-bar.active { display: flex; }  
+  
+  #fullmap-modal, #garage-modal {  
+    display: none; position: fixed; inset: 0; z-index: 450; background: rgba(6, 9, 15, 0.95);  
+    flex-direction: column; padding: 18px;  
+  }  
+  #fullmap-modal.active, #garage-modal.active { display: flex; }  
+  #fullmap-canvas { flex: 1; width: 100%; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: #101720; }  
+  .garage-card {  
+    margin: auto; width: 100%; max-width: 720px; background: #141926; border: 1px solid rgba(255,255,255,0.18);  
+    border-radius: 16px; padding: 20px; max-height: 90vh; overflow-y: auto;  
+  }  
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; margin: 10px 0 18px; }  
+  .shop-item { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; }  
+  .shop-item:hover { border-color: #ff9800; }  
+  
+  .toast {  
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 600;  
+    background: rgba(0,0,0,0.88); border: 1px solid #ff9800; padding: 9px 20px;  
+    border-radius: 99px; font-weight: 800; font-size: 14px; opacity: 0; pointer-events: none; transition: 0.25s;  
+  }  
+  .toast.show { opacity: 1; }  
+</style>  
+</head>  
+<body>  
+  
+<canvas id="game-canvas"></canvas>  
+  
+<div id="rotate-overlay">  
+  <div class="phone-icon"></div>  
+  <h2>Переверните экран горизонтально</h2>  
+  <p style="color:#aaa; margin-top:8px;">Speed Drive работает в альбомном режиме</p>  
+</div>  
+  
+<div id="splash-screen">  
+  <div id="dexi-box">  
+    <div class="t1">Dexi</div>  
+    <div class="t2">Games</div>  
+  </div>  
+  <div id="speed-title-wrap">  
+    <div id="speed-title">SPEED DRIVE</div>  
+    <svg class="wheel-svg" viewBox="0 0 100 100">  
+      <circle cx="50" cy="50" r="44" fill="#18181f" stroke="#ff4081" stroke-width="7"/>  
+      <circle cx="50" cy="50" r="28" fill="none" stroke="#ddd" stroke-width="4"/>  
+      <line x1="50" y1="6" x2="50" y2="94" stroke="#bbb" stroke-width="5"/>  
+      <line x1="6" y1="50" x2="94" y2="50" stroke="#bbb" stroke-width="5"/>  
+      <circle cx="50" cy="50" r="11" fill="#ff9800"/>  
+    </svg>  
+  </div>  
+</div>  
+  
+<div id="menu-overlay">  
+  <div class="gta-header">  
+    <div>  
+      <div class="gta-logo">SPEED <span>DRIVE</span></div>  
+      <div style="font-size:12px; color:#aaa; letter-spacing:2px;">DEXI GAMES • KAZAN</div>  
+    </div>  
+    <div class="money-badge" id="menu-money">1 000 #</div>  
+  </div>  
+  
+  <div class="menu-cols">  
+    <div class="menu-nav">  
+      <button class="menu-btn active" id="btn-new-game">Новая игра</button>  
